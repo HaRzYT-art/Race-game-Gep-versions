@@ -658,69 +658,160 @@ car.position.set(roadCenter(-5), 0, -5);
 car.rotation.y = Math.PI;
 scene.add(car);
 
-function addCarArtDetails() {
-  const add = (geometry, material, x, y, z, rx = 0, ry = 0, rz = 0, parent = car) => {
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.set(x, y, z);
-    mesh.rotation.set(rx, ry, rz);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    parent.add(mesh);
-    return mesh;
-  };
-  const tube = (points, material, radius = 0.008, parent = car) => {
-    const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0], p[1], p[2])));
-    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(16, points.length * 8), radius, 6, false), material);
-    mesh.castShadow = false;
-    mesh.receiveShadow = false;
-    parent.add(mesh);
-    return mesh;
-  };
-  const grilleMat = new THREE.MeshStandardMaterial({ color: 0x090e12, metalness: 0.38, roughness: 0.55 });
-  const finMat = new THREE.MeshStandardMaterial({ color: 0x69777e, metalness: 0.78, roughness: 0.32 });
-  const frontLensMat = new THREE.MeshPhysicalMaterial({ color: 0xdce7ed, emissive: 0xc7d7e5, emissiveIntensity: 0.34, roughness: 0.16, metalness: 0.12, clearcoat: 0.92 });
-  const rearLensMat = new THREE.MeshPhysicalMaterial({ color: 0x86121c, emissive: 0x680710, emissiveIntensity: 0.62, roughness: 0.2, metalness: 0.08, clearcoat: 0.9 });
-  const amberMat = new THREE.MeshStandardMaterial({ color: 0xffa53a, emissive: 0x6e2a04, emissiveIntensity: 0.28, roughness: 0.36 });
-  const plateMat = new THREE.MeshStandardMaterial({ color: 0xbfc6c9, roughness: 0.52, metalness: 0.1 });
+function addCarArtDetails(){
+  const chrome=new THREE.MeshPhysicalMaterial({color:0x9aa9b3,metalness:.88,roughness:.24,clearcoat:.8});
+  const black=new THREE.MeshStandardMaterial({color:0x070b10,metalness:.42,roughness:.42});
+  const rubber=new THREE.MeshStandardMaterial({color:0x111519,roughness:.85});
+  const redLens=new THREE.MeshPhysicalMaterial({color:0x9f1320,emissive:0x7d0713,emissiveIntensity:1.75,roughness:.2,clearcoat:1});
+  const whiteLens=new THREE.MeshPhysicalMaterial({color:0xd9e8ef,emissive:0x9bbdce,emissiveIntensity:.8,roughness:.18});
+  const amber=new THREE.MeshStandardMaterial({color:0xffa52f,emissive:0xc9570c,emissiveIntensity:1.25});
+  const matte=new THREE.MeshStandardMaterial({color:0x252b30,metalness:.45,roughness:.55});
+  const carbon=new THREE.MeshPhysicalMaterial({color:0x0a0d10,metalness:.55,roughness:.35,clearcoat:.9,clearcoatRoughness:.12});
+  const ledWhite=new THREE.MeshStandardMaterial({color:0xf5faff,emissive:0xdae8fc,emissiveIntensity:3.2,roughness:.3});
+  const ledRed=new THREE.MeshStandardMaterial({color:0xff2838,emissive:0xff1824,emissiveIntensity:2.8,roughness:.3});
+  const ledAmber=new THREE.MeshStandardMaterial({color:0xffa838,emissive:0xff7a18,emissiveIntensity:2.2,roughness:.3});
 
-  // Front fascia placed ON the front cap plane (z ≈ 2.05..2.10) so lamps are visible.
-  add(new RoundedBoxGeometry(0.90, 0.23, 0.05, 8, 0.025), grilleMat, 0, 0.62, 2.062);
-  for (let i = 0; i < 9; i++) add(new THREE.BoxGeometry(0.016, 0.17, 0.012), finMat, -0.32 + i * 0.08, 0.62, 2.092);
-  add(new RoundedBoxGeometry(1.30, 0.115, 0.08, 7, 0.04), darkMat, 0, 0.37, 2.058);
-  add(new RoundedBoxGeometry(0.50, 0.09, 0.022, 5, 0.018), plateMat, 0, 0.42, 2.098);
-  for (const side of [-1, 1]) {
-    add(new RoundedBoxGeometry(0.36, 0.17, 0.05, 8, 0.055), grilleMat, side * 0.54, 0.79, 2.062);
-    add(new RoundedBoxGeometry(0.29, 0.095, 0.02, 8, 0.035), frontLensMat, side * 0.54, 0.80, 2.092);
-    add(new RoundedBoxGeometry(0.075, 0.07, 0.018, 5, 0.018), amberMat, side * 0.70, 0.80, 2.092);
-    add(new RoundedBoxGeometry(0.12, 0.055, 0.06, 6, 0.025), darkMat, side * 0.66, 0.33, 2.06);
+  const add=(geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;car.add(m);return m};
+  const tube=(pts,mat,r=.012)=>{const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));const m=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(12,pts.length*5),r,6,false),mat);car.add(m);return m};
+  const cyl=(r1,r2,h,mat,x,y,z,rx=Math.PI/2,seg=16)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),mat);m.position.set(x,y,z);m.rotation.x=rx;m.castShadow=true;car.add(m);return m};
+
+  add(new RoundedBoxGeometry(1.82,.29,.12,4,.055), black, 0,.59,2.16);
+  add(new RoundedBoxGeometry(.95,.21,.045,3,.03), chrome, 0,.58,2.23);
+  for(let i=0;i<5;i++) add(new THREE.BoxGeometry(.86,.018,.05), matte, 0,.50+i*.04,2.255);
+  cyl(.06,.06,.02,chrome,0,.58,2.28);
+  cyl(.04,.04,.025,black,0,.58,2.285);
+  add(new RoundedBoxGeometry(1.76,.12,.14,4,.045), matte, 0,.39,2.17);
+  add(new RoundedBoxGeometry(1.55,.04,.035,3,.014), chrome, 0,.34,2.24);
+  for(let i=0;i<7;i++) add(new THREE.BoxGeometry(.14,.08,.02), black, -.6+i*.2,.34,2.245);
+
+  for(const x of[-.7,.7]){
+    add(new RoundedBoxGeometry(.52,.26,.12,5,.08), black, x,.69,2.13);
+    add(new RoundedBoxGeometry(.38,.14,.028,5,.06), whiteLens, x,.71,2.20);
+    add(new THREE.BoxGeometry(.32,.018,.012), ledWhite, x,.795,2.24);
+    add(new THREE.BoxGeometry(.30,.01,.01), ledWhite, x,.815,2.24);
+    const ix=x<0?x-.17:x+.17;
+    add(new THREE.BoxGeometry(.14,.06,.025), ledAmber, ix,.68,2.21);
+    cyl(.035,.035,.03,ledWhite,x,.71,2.22);
+  }
+  add(new RoundedBoxGeometry(1.9,.04,.28,4,.015), carbon, 0,.24,2.16);
+  for(const s of[-1,1]) add(new RoundedBoxGeometry(.02,.12,.28,3,.008), carbon, s*.92,.28,2.13);
+
+  for(const x of[-.55,.55]){
+    tube([[x*.9,.95,.85],[x,.99,1.15],[x*.98,.945,1.75]], matte, .011);
+    tube([[x*.92,.96,.88],[x*1.01,1.005,1.18],[x*1.0,.955,1.72]], chrome, .007);
+  }
+  tube([[0,.955,1.9],[0,.96,1.5],[0,.97,1.1]], matte, .008);
+  for(const s of[-1,1]) for(let i=0;i<3;i++)
+    add(new THREE.BoxGeometry(.11,.012,.03), black, s*.42-s*.06*i, .975-i*.003, 1.15+i*.05);
+  tube([[-.84,.985,.92],[-.9,.99,1.55],[-.76,.96,1.88]], matte, .005);
+  tube([[.84,.985,.92],[.9,.99,1.55],[.76,.96,1.88]], matte, .005);
+
+  for(const side of[-1,1]){
+    for(const wz of[1.35,-1.35]){
+      const pts=[];
+      for(let k=0;k<=28;k++){
+        const a=k/28*Math.PI;
+        pts.push([side*1.075,.42+.49*Math.sin(a),wz+.49*Math.cos(a)]);
+      }
+      tube(pts,matte,.032);
+      tube(pts.map(([x,y,z])=>[x+side*.012,y+.023,z]),chrome,.008);
+      tube(pts.map(([x,y,z])=>[x-side*.008,y-.02,z]),black,.024);
+    }
+    add(new RoundedBoxGeometry(.13,.20,3.16,5,.055), carbon, side*1.01,.31,-.02);
+    add(new RoundedBoxGeometry(.035,.05,2.8,4,.018), chrome, side*1.078,.245,-.02);
+    add(new RoundedBoxGeometry(.025,.04,2.6,3,.01), matte, side*1.083,.36,-.02);
+    add(new RoundedBoxGeometry(.18,.018,.06,3,.006), ledAmber, side*1.13,1.135,.75);
   }
 
-  // Hood creases follow the bonnet surface instead of floating above it.
-  for (const side of [-1, 1]) {
-    tube([[side * 0.57, 0.955, 0.90], [side * 0.61, 0.925, 1.35], [side * 0.54, 0.865, 1.88]], carGlassSealMat, 0.006);
+  for(const x of[-.75,.75]){
+    add(new RoundedBoxGeometry(.54,.24,.13,5,.06), black, x,.76,-2.14);
+    add(new RoundedBoxGeometry(.45,.15,.05,5,.04), ledRed, x,.76,-2.20);
+    for(let i=0;i<4;i++)
+      add(new THREE.BoxGeometry(.022,.13,.012), ledRed, x-.11+i*.073,.76,-2.245);
+    add(new RoundedBoxGeometry(.14,.055,.028,3,.018), whiteLens, x,.70,-2.235);
+    add(new RoundedBoxGeometry(.13,.045,.022,3,.014), ledAmber, x,.86,-2.235);
+  }
+  add(new THREE.BoxGeometry(1.1,.018,.028), ledRed, 0,.78,-2.20);
+  add(new THREE.BoxGeometry(.5,.022,.025), ledRed, 0,.99,-.98);
+  add(new RoundedBoxGeometry(1.76,.20,.14,4,.055), carbon, 0,.38,-2.15);
+  for(let i=0;i<7;i++)
+    add(new THREE.BoxGeometry(.025,.12,.09), matte, -.55+i*.183,.34,-2.22);
+  add(new RoundedBoxGeometry(1.8,.06,.09,4,.02), black, 0,.55,-2.16);
+  for(const x of[-.62,.62]){
+    cyl(.075,.075,.18,chrome,x,.32,-2.20);
+    cyl(.058,.058,.16,black,x,.32,-2.21);
+    cyl(.058,.058,.02,black,x,.32,-2.18);
+  }
+  add(new RoundedBoxGeometry(1.5,.035,.18,4,.015), bodyMat, 0,1.05,-1.95);
+  cyl(.055,.055,.02,chrome,0,.95,-2.13);
+
+  tube([[-.72,.99,.99],[-.25,1.03,.96],[.28,1.02,.99]], black, .018);
+  tube([[.12,1.08,.74],[.24,1.42,.74],[.3,1.49,.72]], chrome, .012);
+  const fin=new THREE.Mesh(new THREE.ConeGeometry(.055,.09,4), black);
+  fin.position.set(0,1.62,-.32);fin.rotation.y=Math.PI/4;fin.rotation.x=-.3;fin.castShadow=true;car.add(fin);
+
+  tube([[-.6,.55,.78],[-.62,.95,.78]], matte, .006);
+  tube([[.6,.55,.78],[.62,.95,.78]], matte, .006);
+  tube([[-.95,.55,-.55],[-.95,.98,-.55]], matte, .004);
+  tube([[.95,.55,-.55],[.95,.98,-.55]], matte, .004);
+  tube([[-.95,.55,-1.4],[-.95,.92,-1.4]], matte, .004);
+  tube([[.95,.55,-1.4],[.95,.92,-1.4]], matte, .004);
+
+  const beamMat=new THREE.MeshBasicMaterial({color:0xb8d6ed,transparent:true,opacity:.012,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
+  for(const x of[-.7,.7]){
+    const beam=new THREE.Mesh(new THREE.CylinderGeometry(.025,1.8,26,32,1,true),beamMat);
+    beam.rotation.x=-Math.PI/2;beam.position.set(x,.48,15);car.add(beam);
   }
 
-  // Rear lamps/diffuser sit on the rear cap plane (z <= -2.045).
-  for (const side of [-1, 1]) {
-    add(new RoundedBoxGeometry(0.38, 0.16, 0.05, 8, 0.04), grilleMat, side * 0.53, 0.80, -2.06);
-    add(new RoundedBoxGeometry(0.32, 0.105, 0.025, 8, 0.035), carObj.brakeMat, side * 0.53, 0.81, -2.092);
-    add(new RoundedBoxGeometry(0.11, 0.035, 0.016, 5, 0.01), frontLensMat, side * 0.40, 0.81, -2.108);
-    add(new THREE.CylinderGeometry(0.052, 0.052, 0.10, 20), carChromeMat, side * 0.46, 0.33, -2.075, Math.PI / 2);
-    add(new THREE.CylinderGeometry(0.038, 0.038, 0.105, 20), grilleMat, side * 0.46, 0.33, -2.08, Math.PI / 2);
-  }
-  add(new RoundedBoxGeometry(1.36, 0.13, 0.075, 7, 0.035), darkMat, 0, 0.38, -2.07);
-  add(new RoundedBoxGeometry(0.46, 0.09, 0.018, 5, 0.014), plateMat, 0, 0.57, -2.095);
-  add(new RoundedBoxGeometry(1.20, 0.055, 0.14, 8, 0.026), grilleMat, 0, 0.27, -2.05);
+  const tireMat=new THREE.MeshStandardMaterial({color:0x0a0b0d,roughness:.95});
+  const rimMat=new THREE.MeshPhysicalMaterial({color:0xb8c0c8,metalness:.95,roughness:.15,clearcoat:.9,clearcoatRoughness:.1});
+  const spokeMat=new THREE.MeshPhysicalMaterial({color:0xd0d6dc,metalness:.92,roughness:.18,clearcoat:.85});
+  const discMat=new THREE.MeshStandardMaterial({color:0x3a3a3a,metalness:.7,roughness:.5});
+  const caliperMat=new THREE.MeshStandardMaterial({color:0xc41818,metalness:.5,roughness:.5,emissive:0x330000,emissiveIntensity:.3});
+  const hubMat=new THREE.MeshPhysicalMaterial({color:0x9096a0,metalness:.9,roughness:.25});
+  const tireR=.42,tireW=.32,rimR=.27,rimW=.30,spokeCount=10;
 
-  // Thin lower door mouldings and body-colour wheel-arch definition.
-  for (const side of [-1, 1]) {
-    tube([[side * 0.88, 0.48, 0.52], [side * 0.89, 0.46, 0.02], [side * 0.88, 0.45, -0.48]], carChromeMat, 0.006);
-    tube([[side * 0.865, 0.90, 0.55], [side * 0.88, 0.91, 0.02], [side * 0.86, 0.88, -0.48]], carPillarMat, 0.007);
-  }
+  for(const w of carObj.wheels){
+    while(w.children.length) w.remove(w.children[0]);
 
-  // Compact roof antenna and body-mounted front wipers.
-  add(new RoundedBoxGeometry(0.08, 0.025, 0.16, 5, 0.012), carBlackMat, 0, 1.425, -0.69);
-  tube([[-0.58, 0.988, 0.91], [-0.25, 1.002, 0.93], [0.12, 1.002, 0.93], [0.48, 0.988, 0.91]], carBlackMat, 0.012);
+    const tire=new THREE.Mesh(new THREE.CylinderGeometry(tireR,tireR,tireW,32), tireMat);
+    tire.rotation.z=Math.PI/2;tire.castShadow=true;w.add(tire);
+
+    const barrel=new THREE.Mesh(new THREE.CylinderGeometry(rimR*.94,rimR*.94,rimW,24,1,true), rimMat);
+    barrel.rotation.z=Math.PI/2;w.add(barrel);
+
+    const lip=new THREE.Mesh(new THREE.TorusGeometry(rimR,.028,10,32), rimMat);
+    lip.rotation.y=Math.PI/2;lip.position.x=rimW*.42;w.add(lip);
+    const lip2=lip.clone();lip2.position.x=-rimW*.42;w.add(lip2);
+
+    const disc=new THREE.Mesh(new THREE.CylinderGeometry(rimR*.72,rimR*.72,.03,24), discMat);
+    disc.rotation.z=Math.PI/2;disc.position.x=.005;w.add(disc);
+
+    const caliper=new THREE.Mesh(new RoundedBoxGeometry(.06,.20,.13,3,.025), caliperMat);
+    caliper.position.set(-.04,.16,0);w.add(caliper);
+
+    for(let i=0;i<spokeCount;i++){
+      const a=i/spokeCount*Math.PI*2;
+      const sp=new THREE.Mesh(new THREE.BoxGeometry(.045,rimR,.038), spokeMat);
+      sp.position.set(0,Math.cos(a)*rimR/2,Math.sin(a)*rimR/2);
+      sp.rotation.x=a;
+      w.add(sp);
+    }
+
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.08,16), hubMat);
+    hub.rotation.z=Math.PI/2;hub.position.x=.03;w.add(hub);
+
+    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.025,16), rimMat);
+    cap.rotation.z=Math.PI/2;cap.position.x=.075;w.add(cap);
+
+    for(let i=0;i<5;i++){
+      const a=i/5*Math.PI*2;
+      const lug=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.025,8), hubMat);
+      lug.rotation.z=Math.PI/2;
+      lug.position.set(.065,Math.cos(a)*.045,Math.sin(a)*.045);
+      w.add(lug);
+    }
+  }
 }
 
 addCarArtDetails();
